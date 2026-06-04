@@ -1,12 +1,13 @@
 "use client";
 import { useState, useEffect } from "react";
 import { getVoterId } from "@/lib/voter";
-
 type Question = {
   id: string;
   body: string;
   author: string | null;
   votes: number;
+  is_pinned: boolean;
+  view_count: number;
 };
 
 export default function QuestionsList({
@@ -73,7 +74,25 @@ export default function QuestionsList({
         qs.map((q) => (q.id === id ? { ...q, votes: q.votes - 1 } : q))
       );
     }
+  }async function downvote(id: string) {
+  setQuestions((qs) =>
+    qs.map((q) =>
+      q.id === id ? { ...q, votes: q.votes - 1 } : q
+    )
+  );
+
+  const res = await fetch(`/api/questions/${id}/downvote`, {
+    method: "POST",
+  });
+
+  if (!res.ok) {
+    setQuestions((qs) =>
+      qs.map((q) =>
+        q.id === id ? { ...q, votes: q.votes + 1 } : q
+      )
+    );
   }
+}
 
   async function loadMore() {
     setLoading(true);
@@ -125,21 +144,39 @@ export default function QuestionsList({
             key={q.id}
             className="flex items-start gap-3 rounded-2xl border bg-surface p-4 shadow-sm transition-shadow hover:shadow-md"
           >
-            <button
-              onClick={() => upvote(q.id)}
-              className="flex shrink-0 flex-col items-center gap-0.5 rounded-xl border px-3.5 py-2 text-brand transition-colors hover:border-brand hover:bg-brand-soft"
-            >
-              <span className="text-xs leading-none">▲</span>
-              <span className="text-sm font-semibold leading-none tabular-nums">
-                {q.votes}
-              </span>
-            </button>
+           <div className="flex flex-col items-center gap-1">
+  <button
+    onClick={() => upvote(q.id)}
+    className="rounded-xl border px-3 py-1"
+  >
+    ▲
+  </button>
+
+  <span className="text-sm font-semibold">
+    {q.votes}
+  </span>
+
+  <button
+    onClick={() => downvote(q.id)}
+    className="rounded-xl border px-3 py-1"
+  >
+    ▼
+  </button>
+</div>
             <div className="min-w-0 flex-1 pt-0.5">
-              <p className="leading-snug">{q.body}</p>
-              {q.author && (
-                <p className="mt-1.5 text-xs text-muted">{q.author}</p>
-              )}
-            </div>
+  <p className="leading-snug">
+    {q.is_pinned && <span className="mr-2">📌</span>}
+    {q.body}
+  </p>
+
+  <div className="mt-2 flex items-center gap-3 text-xs text-muted">
+    <span>👀 {q.view_count ?? 0}</span>
+  </div>
+
+  {q.author && (
+    <p className="mt-1.5 text-xs text-muted">{q.author}</p>
+  )}
+</div>
           </li>
         ))}
       </ul>

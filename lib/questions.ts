@@ -3,9 +3,12 @@ import { supabase } from "@/lib/supabase";
 export async function getQuestionsPage(offset: number, limit: number) {
   const { data, error } = await supabase
     .from("questions")
-    .select("id, body, author, created_at, votes(count)")
+    .select(
+      "id, body, author, created_at, is_pinned, view_count, votes(count)"
+    )
+    .order("is_pinned", { ascending: false })
     .order("created_at", { ascending: false })
-    .range(offset, offset + limit); // inclusive → asks for limit + 1 rows
+    .range(offset, offset + limit);
 
   if (error) throw new Error(error.message);
 
@@ -13,18 +16,29 @@ export async function getQuestionsPage(offset: number, limit: number) {
     id: q.id,
     body: q.body,
     author: q.author,
+    is_pinned: q.is_pinned,
+    view_count: q.view_count,
     votes: q.votes?.[0]?.count ?? 0,
   }));
 
-  const hasMore = rows.length > limit; // got the extra row? there's a next page
-  return { questions: rows.slice(0, limit), hasMore };
+  const hasMore = rows.length > limit;
+
+  return {
+    questions: rows.slice(0, limit),
+    hasMore,
+  };
 }
 
 export async function searchQuestions(q: string, limit: number) {
   const { data, error } = await supabase
     .from("questions")
-    .select("id, body, author, created_at, votes(count)")
-    .textSearch("body", q, { type: "websearch", config: "english" })
+    .select(
+      "id, body, author, created_at, is_pinned, view_count, votes(count)"
+    )
+    .textSearch("body", q, {
+      type: "websearch",
+      config: "english",
+    })
     .limit(limit);
 
   if (error) throw new Error(error.message);
@@ -33,6 +47,8 @@ export async function searchQuestions(q: string, limit: number) {
     id: row.id,
     body: row.body,
     author: row.author,
+    is_pinned: row.is_pinned,
+    view_count: row.view_count,
     votes: row.votes?.[0]?.count ?? 0,
   }));
 }
