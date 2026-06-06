@@ -3,9 +3,9 @@ import { supabase } from "@/lib/supabase";
 export async function getQuestionsPage(offset: number, limit: number) {
   const { data, error } = await supabase
     .from("questions")
-    .select(
-      "id, body, author, created_at, is_pinned, view_count, votes(count)"
-    )
+     .select(
+  "id, body, author, category, created_at, is_pinned, view_count, votes(count)"
+)
     .order("is_pinned", { ascending: false })
     .order("created_at", { ascending: false })
     .range(offset, offset + limit);
@@ -30,7 +30,16 @@ export async function getQuestionsPage(offset: number, limit: number) {
 }
 
 export async function searchQuestions(q: string, limit: number) {
-  const { data, error } = await supabase
+const rows = (data ?? []).map((q) => ({
+  id: q.id,
+  body: q.body,
+  author: q.author,
+  category: q.category,
+  is_pinned: q.is_pinned,
+  view_count: q.view_count,
+  votes: q.votes?.[0]?.count ?? 0,
+})); 
+ const { data, error } = await supabase
     .from("questions")
     .select(
       "id, body, author, created_at, is_pinned, view_count, votes(count)"

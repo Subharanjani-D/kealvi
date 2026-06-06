@@ -2,16 +2,39 @@ import { supabase } from "@/lib/supabase";
 
 export async function POST(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const { error } = await supabase
-    .from("questions")
-    .update({ is_pinned: true })
-    .eq("id", params.id);
+  const { id } = await params;
 
-  if (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+  const { data, error: readError } = await supabase
+    .from("questions")
+    .select("is_pinned")
+    .eq("id", id)
+    .single();
+
+  if (readError) {
+    return Response.json(
+      { error: readError.message },
+      { status: 500 }
+    );
   }
 
-  return Response.json({ success: true });
+  const { error } = await supabase
+    .from("questions")
+    .update({
+      is_pinned: !data.is_pinned,
+    })
+    .eq("id", id);
+
+  if (error) {
+    return Response.json(
+      { error: error.message },
+      { status: 500 }
+    );
+  }
+
+  return Response.json({
+    success: true,
+    pinned: !data.is_pinned,
+  });
 }

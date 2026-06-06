@@ -6,8 +6,9 @@ type Question = {
   body: string;
   author: string | null;
   votes: number;
-  is_pinned: boolean;
-  view_count: number;
+  is_pinned?: boolean;
+  view_count?: number;
+category?: string;
 };
 
 export default function QuestionsList({
@@ -19,6 +20,8 @@ export default function QuestionsList({
 }) {
   const [questions, setQuestions] = useState(initialQuestions);
   const [draft, setDraft] = useState("");
+const [category, setCategory] =
+  useState("technical");
   const [query, setQuery] = useState("");
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [loading, setLoading] = useState(false);
@@ -48,8 +51,10 @@ export default function QuestionsList({
     const res = await fetch("/api/questions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ body: draft }),
-    });
+      body: JSON.stringify({
+  body: draft,
+  category,
+}),    });
     const created = await res.json();
 
     setQuestions((qs) => [{ ...created, votes: 0 }, ...qs]);
@@ -93,7 +98,18 @@ export default function QuestionsList({
     );
   }
 }
+async function togglePin(id: string) {
+  const res = await fetch(
+    `/api/questions/${id}/pin`,
+    {
+      method: "POST",
+    }
+  );
 
+  if (res.ok) {
+    window.location.reload();
+  }
+}
   async function loadMore() {
     setLoading(true);
     const res = await fetch(`/api/questions?offset=${questions.length}`);
@@ -102,12 +118,31 @@ export default function QuestionsList({
     setHasMore(data.hasMore);
     setLoading(false);
   }
+const technicalQuestions = questions.filter(
+  (q) => q.category === "technical"
+);
 
+const nonTechnicalQuestions = questions.filter(
+  (q) => q.category === "non-technical"
+);
   return (
     <div className="space-y-5">
       {/* Ask box */}
       <div className="rounded-2xl border bg-surface p-4 shadow-sm">
         <div className="flex gap-2">
+<select
+  value={category}
+  onChange={(e) => setCategory(e.target.value)}
+  className="rounded-xl border px-3 py-2"
+>
+  <option value="technical">
+    Technical
+  </option>
+
+  <option value="non-technical">
+    Non-Technical
+  </option>
+</select>
           <input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -139,7 +174,11 @@ export default function QuestionsList({
 
       {/* Questions */}
       <ul className="space-y-3">
-        {questions.map((q) => (
+        <h2 className="mb-3 text-lg font-semibold">
+  💻 Technical Questions
+</h2>
+
+{technicalQuestions.map((q) => (
           <li
             key={q.id}
             className="flex items-start gap-3 rounded-2xl border bg-surface p-4 shadow-sm transition-shadow hover:shadow-md"
@@ -163,12 +202,33 @@ export default function QuestionsList({
     ▼
   </button>
 </div>
-            <div className="min-w-0 flex-1 pt-0.5">
-  <p className="leading-snug">
-    {q.is_pinned && <span className="mr-2">📌</span>}
-    {q.body}
-  </p>
 
+            <div className="min-w-0 flex-1 pt-0.5">
+  <div className="mb-2 flex justify-end">
+<button 
+  onClick={() => togglePin(q.id)}
+  className="rounded border px-2 py-1 text-sm hover:bg-gray-100"
+>
+  {q.is_pinned ? (
+    <span className="flex items-center gap-1">
+       📌 Unpin
+    </span>
+  ) : (
+    <span className="flex items-center gap-1">
+       📌 Pin
+    </span>
+  )}
+</button>
+  </div>
+  <div>
+  {q.is_pinned && (
+    <span className="mb-1 inline-block rounded bg-yellow-100 px-2 py-1 text-xs font-semibold">
+      📌 Pinned
+    </span>
+  )}
+
+  <p className="leading-snug">{q.body}</p>
+</div>
   <div className="mt-2 flex items-center gap-3 text-xs text-muted">
     <span>👀 {q.view_count ?? 0}</span>
   </div>
