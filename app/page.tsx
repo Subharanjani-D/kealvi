@@ -9,7 +9,7 @@ const PAGE_SIZE = 10;
 // Server component — runs only on the server, awaits the data, renders to HTML.
 export default async function Page() {
   const { questions, hasMore } = await getQuestionsPage(0, PAGE_SIZE);
-
+console.log(questions);
   return (
     <main className="mx-auto w-full max-w-2xl px-5 py-10 sm:py-14">
       <header className="mb-7">

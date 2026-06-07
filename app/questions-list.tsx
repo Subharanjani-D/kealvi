@@ -249,17 +249,61 @@ const nonTechnicalQuestions = questions.filter(
           🌟 Non-Technical Questions
         </h2>
 
-        {nonTechnicalQuestions.map((q) => (
-          <li
-            key={q.id}
-            className="rounded-2xl border bg-surface p-4 shadow-sm"
-          >
-            <p>{q.body}</p>
-            <p className="mt-1 text-xs text-muted">
-              👀 {q.view_count ?? 0}
-            </p>
-          </li>
-        ))}
+       {nonTechnicalQuestions.map((q) => (
+  <li
+    key={q.id}
+    className="flex items-start gap-3 rounded-2xl border bg-surface p-4 shadow-sm transition-shadow hover:shadow-md"
+  >
+    <div className="flex flex-col items-center gap-1">
+      <button
+        onClick={() => upvote(q.id)}
+        className="rounded-xl border px-3 py-1"
+      >
+        ▲
+      </button>
+
+      <span className="text-sm font-semibold">
+        {q.votes}
+      </span>
+
+      <button
+        onClick={() => downvote(q.id)}
+        className="rounded-xl border px-3 py-1"
+      >
+        ▼
+      </button>
+    </div>
+
+    <div className="min-w-0 flex-1 pt-0.5">
+      <div className="mb-2 flex justify-end">
+        <button
+          onClick={() => togglePin(q.id)}
+          className="rounded border px-2 py-1 text-sm hover:bg-gray-100"
+        >
+          {q.is_pinned ? "📌 Unpin" : "📌 Pin"}
+        </button>
+      </div>
+
+      {q.is_pinned && (
+        <span className="mb-1 inline-block rounded bg-yellow-100 px-2 py-1 text-xs font-semibold">
+          📌 Pinned
+        </span>
+      )}
+
+      <p className="leading-snug">{q.body}</p>
+
+      <div className="mt-2 flex items-center gap-3 text-xs text-muted">
+        <span>👀 {q.view_count ?? 0}</span>
+      </div>
+
+      {q.author && (
+        <p className="mt-1.5 text-xs text-muted">
+          {q.author}
+        </p>
+      )}
+    </div>
+  </li>
+))}
       </ul>
 
       {questions.length === 0 && (

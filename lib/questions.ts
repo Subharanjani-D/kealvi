@@ -3,9 +3,9 @@ import { supabase } from "@/lib/supabase";
 export async function getQuestionsPage(offset: number, limit: number) {
   const { data, error } = await supabase
     .from("questions")
-     .select(
-  "id, body, author, category, created_at, is_pinned, view_count, votes(count)"
-)
+    .select(
+      "id, body, author, category, created_at, is_pinned, view_count, votes(count)"
+    )
     .order("is_pinned", { ascending: false })
     .order("created_at", { ascending: false })
     .range(offset, offset + limit);
@@ -16,6 +16,7 @@ export async function getQuestionsPage(offset: number, limit: number) {
     id: q.id,
     body: q.body,
     author: q.author,
+    category: q.category,
     is_pinned: q.is_pinned,
     view_count: q.view_count,
     votes: q.votes?.[0]?.count ?? 0,
@@ -30,19 +31,10 @@ export async function getQuestionsPage(offset: number, limit: number) {
 }
 
 export async function searchQuestions(q: string, limit: number) {
-const rows = (data ?? []).map((q) => ({
-  id: q.id,
-  body: q.body,
-  author: q.author,
-  category: q.category,
-  is_pinned: q.is_pinned,
-  view_count: q.view_count,
-  votes: q.votes?.[0]?.count ?? 0,
-})); 
- const { data, error } = await supabase
+  const { data, error } = await supabase
     .from("questions")
     .select(
-      "id, body, author, created_at, is_pinned, view_count, votes(count)"
+      "id, body, author, category, created_at, is_pinned, view_count, votes(count)"
     )
     .textSearch("body", q, {
       type: "websearch",
@@ -56,6 +48,7 @@ const rows = (data ?? []).map((q) => ({
     id: row.id,
     body: row.body,
     author: row.author,
+    category: row.category,
     is_pinned: row.is_pinned,
     view_count: row.view_count,
     votes: row.votes?.[0]?.count ?? 0,
