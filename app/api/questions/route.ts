@@ -20,7 +20,23 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const { body, author, category } = await req.json();
+console.log("Checking:", body.trim(), category);
+const { data: existing } = await supabase
+  .from("questions")
+  .select("id")
+  .eq("body", body.trim())
+  .eq("category", category)
+  .limit(1);
+console.log("Existing:", existing);
 
+if (existing && existing.length > 0) {
+  return Response.json(
+    {
+      error: "Question already exists",
+    },
+    { status: 409 }
+  );
+}
   const { data, error } = await supabase
     .from("questions")
     .insert({

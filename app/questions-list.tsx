@@ -57,6 +57,11 @@ const [category, setCategory] =
 }),    });
     const created = await res.json();
 
+if (!res.ok) {
+  alert(created.error);
+  return;
+}
+
     setQuestions((qs) => [{ ...created, votes: 0 }, ...qs]);
     setDraft("");
   }
