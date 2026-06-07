@@ -237,6 +237,22 @@ const nonTechnicalQuestions = questions.filter(
     <p className="mt-1.5 text-xs text-muted">{q.author}</p>
   )}
 </div>
+</li>
+        ))}
+
+        <h2 className="mb-3 mt-8 text-lg font-semibold">
+          🌟 Non-Technical Questions
+        </h2>
+
+        {nonTechnicalQuestions.map((q) => (
+          <li
+            key={q.id}
+            className="rounded-2xl border bg-surface p-4 shadow-sm"
+          >
+            <p>{q.body}</p>
+            <p className="mt-1 text-xs text-muted">
+              👀 {q.view_count ?? 0}
+            </p>
           </li>
         ))}
       </ul>
