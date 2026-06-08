@@ -2,12 +2,14 @@ import { supabase } from "@/lib/supabase";
 
 export async function POST(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
+
   const { data, error: fetchError } = await supabase
     .from("questions")
     .select("view_count")
-    .eq("id", params.id)
+    .eq("id", id)
     .single();
 
   if (fetchError) {
@@ -22,10 +24,13 @@ export async function POST(
     .update({
       view_count: (data?.view_count ?? 0) + 1,
     })
-    .eq("id", params.id);
+    .eq("id", id);
 
   if (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    return Response.json(
+      { error: error.message },
+      { status: 500 }
+    );
   }
 
   return Response.json({ success: true });
